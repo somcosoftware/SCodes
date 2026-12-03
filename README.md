@@ -122,10 +122,10 @@ If you want to read more about implementation details of the library in Qt6 read
 
 
 ### Trying various formats
-`SBarcodeFilter` is a class that you need to use for scanning case. By default it scans only specific basic formats of code (Code 39, Code 93, Code 128, QR Code and DataMatrix.).
-The goal of that is to limit number of possible formats and improve performance.
+`SBarcodeFilter` (Qt5) and `SBarcodeScanner` (Qt6) are the classes that you need to use for scanning case. By default they accept all supported formats.
+Limiting the number of possible formats improves performance and avoids false positives.
 
-To specify formats that should be accepted by the `SBarcodeFilter` instance, you need to set it's `format` property accordingly. This property allows setting multiple enum values as it's for flags. Add the following to your `SBarcodeFilter` item in Qml code:
+To specify formats that should be accepted by the scanner instance, you need to set it's `format` property accordingly. This property allows setting multiple enum values as it's for flags. Add the following to your `SBarcodeScanner` item in Qml code:
 ```qml
 Component.onCompleted: {
     barcodeFilter.format = SCodes.OneDCodes
