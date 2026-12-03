@@ -33,6 +33,8 @@ class SBarcodeScanner : public QVideoSink, public QQmlParserStatus
     Q_PROPERTY(bool cameraAvailable READ cameraAvailable NOTIFY cameraAvailableChanged)
     /// Optional property if you want to set your own camera as an video input for scanning. Default video input is chosen by default.
     Q_PROPERTY(QCamera* camera MEMBER m_camera WRITE setCamera NOTIFY cameraChanged)
+    /// Barcode formats accepted by the scanner. Multiple values can be combined, e.g. SCodes.OneDCodes. All supported formats are accepted by default.
+    Q_PROPERTY(SCodes::SBarcodeFormats format READ format WRITE setFormat NOTIFY formatChanged)
 
 public:
     explicit SBarcodeScanner(QObject *parent = nullptr);
@@ -55,6 +57,11 @@ public:
     bool cameraAvailable() const;
     void setCamera(QCamera *newCamera);
     void setForwardVideoSink(QVideoSink* sink);
+
+    /// Returns the barcode formats accepted by the scanner.
+    const SCodes::SBarcodeFormats &format() const;
+    /// Sets the barcode formats accepted by the scanner, combined as flags.
+    void setFormat(const SCodes::SBarcodeFormats &format);
 public slots:
 
 signals:
@@ -67,6 +74,7 @@ signals:
     void capturedChanged(const QString &captured);
     void cameraAvailableChanged();
     void errorOccured(const QString& errorString);
+    void formatChanged(const SCodes::SBarcodeFormats &format);
 protected:
     QCamera* makeDefaultCamera();
 private:
@@ -89,6 +97,8 @@ private:
 
     bool m_scanning = true;
     bool m_cameraAvailable = false;
+
+    SCodes::SBarcodeFormats m_format{SCodes::SBarcodeFormat::Any};
 
     /*!
      * \fn void setCaptured(const QString &captured)

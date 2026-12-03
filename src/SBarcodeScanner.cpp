@@ -77,11 +77,13 @@ void SBarcodeScanner::tryProcessFrame(const QVideoFrame& frame)
                         m_captureRect.width() * imgW,
                         m_captureRect.height() * imgH}.toRect();
 
+    const auto formats = SCodes::toZXingFormat(m_format);
+
     // Invoke processing asynchronously, potential result will be reported by capturedChanged signal
     // We can copy QVideoFrame as it's explicitly shared (just like std::shared_ptr)
     // Note the releasing the guard variable
     QMetaObject::invokeMethod(&m_decoder, [=](){
-        m_decoder.process(m_decoder.videoFrameToImage(frame, cRect),SCodes::toZXingFormat(SCodes::SBarcodeFormat::Basic));
+        m_decoder.process(m_decoder.videoFrameToImage(frame, cRect), formats);
         m_frameProcessingInProgress = false;
     });
 }
@@ -225,4 +227,19 @@ void SBarcodeScanner::setForwardVideoSink(QVideoSink *newSink)
     }
     m_forwardVideoSink = newSink;
     forwardVideoSinkChanged(m_forwardVideoSink);
+}
+
+const SCodes::SBarcodeFormats &SBarcodeScanner::format() const
+{
+    return m_format;
+}
+
+void SBarcodeScanner::setFormat(const SCodes::SBarcodeFormats &format)
+{
+    sDebug() << "set format " << format << ", old format " << m_format;
+
+    if (m_format != format) {
+        m_format = format;
+        emit formatChanged(m_format);
+    }
 }
